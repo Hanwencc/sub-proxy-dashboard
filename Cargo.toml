@@ -1,0 +1,17 @@
+[package]
+name = "sub-proxy-dashboard"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8"
+base64 = "0.22"
+http = "1"
+percent-encoding = "2"
+rand = "0.9"
+rusqlite = { version = "0.38", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+url = "2"

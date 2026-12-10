@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>节点订阅管理</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--line:#24314b;--muted:#8c9ab5;--text:#e8eefb;--blue:#6ea8fe;--green:#56d6a0;--red:#ff7481}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#17294a 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 Inter,"Segoe UI",sans-serif}
+    main{max-width:1120px;margin:0 auto;padding:38px 22px 64px}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:14px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#76b7ff,#7d76ff);display:grid;place-items:center;color:#081126;font-weight:900;font-size:19px}.eyebrow{color:var(--blue);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em}.title{margin:2px 0 0;font-size:23px;letter-spacing:-.03em}.subtitle{color:var(--muted);margin-top:3px}.top-right{display:flex;align-items:center;gap:10px}.pill{color:#9fe7ca;background:#16342f;border:1px solid #285147;border-radius:99px;padding:6px 10px;font-size:12px}
+    .grid{display:grid;grid-template-columns:1fr 345px;gap:18px;align-items:start}.card{background:linear-gradient(160deg,rgba(19,28,48,.96),rgba(15,23,40,.96));border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 45px #03071366}.card-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.card-head h2{font-size:15px;margin:0}.card-body{padding:20px}.count{color:var(--muted);font-size:12px}.node{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid #202c43}.node:last-child{border:0;padding-bottom:0}.node-name{display:flex;align-items:center;gap:9px;font-weight:650}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #56d6a077}.dot.off{background:#69758a;box-shadow:none}.badge{font-size:10px;color:#a9c9ff;background:#182a46;border:1px solid #2a4267;border-radius:5px;padding:2px 6px;font-weight:700}.node-uri{color:#8391ac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px/1.4 ui-monospace,Consolas,monospace;margin:6px 0 0 17px;max-width:600px}.actions{display:flex;align-items:center;gap:8px}.empty{padding:35px 10px;text-align:center;color:var(--muted)}
+    label{display:block;font-size:12px;color:#b9c5da;font-weight:600;margin:14px 0 6px}label:first-child{margin-top:0}input,textarea,select{width:100%;border:1px solid #2b3a56;border-radius:9px;background:#0c1425;color:var(--text);padding:10px 11px;font:13px inherit;outline:none}input:focus,textarea:focus{border-color:#659eff;box-shadow:0 0 0 3px #488aff20}textarea{resize:vertical;min-height:74px;font-family:ui-monospace,Consolas,monospace;font-size:12px}.hint{font-size:11px;color:#7d8aa3;margin-top:6px}.btn{border:1px solid #2d3d59;background:#1a2740;color:#dce7fa;border-radius:8px;padding:8px 11px;cursor:pointer;font:600 12px inherit;white-space:nowrap}.btn:hover{border-color:#5b8de0;background:#203252}.btn.primary{background:#477fe0;border-color:#6095f5;color:white}.btn.primary:hover{background:#568eed}.btn.danger{color:#ff9da6}.btn.sm{padding:5px 8px;font-size:11px}.form-card{margin-bottom:16px}.subscription{margin-top:18px}.urlbox{display:flex;gap:6px;margin-top:8px}.urlbox input{font-size:11px;color:#a9c9ff}.section-note{color:var(--muted);font-size:12px;margin:0 0 13px}.toast{position:fixed;right:22px;bottom:22px;background:#17243b;border:1px solid #344765;border-radius:10px;padding:11px 15px;box-shadow:0 8px 25px #0008;display:none;max-width:420px}.toast.show{display:block}.error{color:#ff9da6}.foot{color:#68768f;font-size:11px;margin-top:18px}
+    dialog{color:var(--text);background:var(--panel);border:1px solid #344765;border-radius:16px;width:min(640px,calc(100vw - 28px));padding:0;max-height:90vh;box-shadow:0 24px 100px #000a}dialog::backdrop{background:#030817b8;backdrop-filter:blur(4px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:18px}.modal-body{padding:20px 22px}.tabs{display:flex;gap:6px;background:#0c1425;padding:4px;border-radius:10px;margin-bottom:18px}.tabs button{flex:1;background:transparent;border:0;color:var(--muted);padding:10px;border-radius:7px;cursor:pointer;font:inherit}.tabs button[aria-selected="true"]{background:#263c60;color:#dceaff}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field-grid label{margin:0;display:flex;flex-direction:column;gap:6px}.span-two{grid-column:1 / -1}.modal-actions{display:flex;justify-content:flex-end;gap:9px;padding:16px 22px;border-top:1px solid var(--line)}.form-error{font-size:12px;color:var(--red);margin:14px 0 0;white-space:pre-wrap}.btn:disabled{opacity:.6;cursor:wait}[hidden]{display:none!important}
+    @media(max-width:850px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.top-right{flex-direction:column;align-items:flex-end}.node-uri{max-width:calc(100vw - 95px)}}
+    @media(max-width:480px){.field-grid{grid-template-columns:1fr}.span-two{grid-column:auto}.modal-body{padding:16px}.top-right .pill{display:none}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="brand"><div class="logo">S</div><div><div class="eyebrow">Self-hosted · Node control</div><h1 class="title">代理订阅管理</h1><div class="subtitle">维护节点，一条地址同步到客户端</div></div></div><div class="top-right"><span class="pill">● 服务运行中</span><button class="btn" onclick="loadNodes()">刷新列表</button></div></header>
+  <div class="grid">
+    <section class="card"><div class="card-head"><div><h2>节点列表</h2><span class="count" id="count">加载中</span></div><button class="btn primary" id="open-node-dialog">＋ 添加节点</button></div><div class="card-body" id="nodes"><div class="empty">正在读取节点...</div></div></section>
+    <aside>
+      <section class="card"><div class="card-head"><h2>批量导入</h2></div><div class="card-body"><p class="section-note">每行一个分享链接，导入结果会提示无效行。</p><form id="import-form"><textarea id="bulk" placeholder="vless://...&#10;socks5://...&#10;ss://..."></textarea><button class="btn" style="width:100%;margin-top:10px">解析并添加</button></form></div></section>
+      <section class="card subscription"><div class="card-head"><h2>订阅地址</h2></div><div class="card-body"><p class="section-note">订阅自动包含所有已启用节点；后台更改后客户端刷新即可生效。</p><label>Clash / Mihomo</label><div class="urlbox"><input readonly id="clash-url"><button class="btn sm" onclick="copyUrl('clash-url')">复制</button></div><label>sing-box</label><div class="urlbox"><input readonly id="singbox-url"><button class="btn sm" onclick="copyUrl('singbox-url')">复制</button></div><label>v2rayN / 通用 Base64</label><div class="urlbox"><input readonly id="base64-url"><button class="btn sm" onclick="copyUrl('base64-url')">复制</button></div><div class="hint" style="margin-top:10px">订阅地址含访问令牌，请按密码保管。浏览器使用 Basic Auth 管理员账号登录。</div></div></section>
+    </aside>
+  </div>
+  <div class="foot">节点数据保存在本机 SQLite 数据库中 · 订阅实时从启用节点生成</div>
+</main><div class="toast" id="toast"></div>
+<dialog id="node-dialog" aria-labelledby="node-dialog-title">
+  <div class="modal-head"><h2 id="node-dialog-title">添加节点</h2><button type="button" class="btn sm" id="close-node-dialog" aria-label="关闭添加节点弹窗">✕</button></div>
+  <form id="node-form" autocomplete="off">
+    <div class="modal-body">
+      <div class="tabs" role="tablist" aria-label="节点录入方式"><button type="button" role="tab" id="link-tab" aria-selected="true" aria-controls="link-panel">完整链接</button><button type="button" role="tab" id="fields-tab" aria-selected="false" aria-controls="fields-panel">字段填写</button></div>
+      <section id="link-panel" role="tabpanel" aria-labelledby="link-tab">
+        <label for="node-uri">节点完整链接</label><textarea id="node-uri" name="uri" required placeholder="socks5://user:password@host:1080#US-01" spellcheck="false"></textarea>
+        <div class="hint">粘贴 SOCKS5、HTTP(S)、SS、VMess、VLESS 或 Trojan 分享链接。</div>
+        <label for="link-name">节点名称（可选）</label><input id="link-name" name="name" placeholder="默认使用链接中的备注名称">
+      </section>
+      <section id="fields-panel" role="tabpanel" aria-labelledby="fields-tab" hidden><div class="field-grid" id="node-fields"></div></section>
+      <p id="node-form-error" class="form-error" role="alert" hidden></p>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn" id="cancel-node-dialog">取消</button><button type="submit" class="btn primary" id="save-node">保存节点</button></div>
+  </form>
+</dialog>
+<script>
+const token = '__SUB_TOKEN__';
+const u = new URL(location.href); u.hash=''; u.search='';
+document.querySelector('#clash-url').value = `${u.origin}/sub/${token}?format=clash`;
+document.querySelector('#singbox-url').value = `${u.origin}/sub/${token}?format=singbox`;
+document.querySelector('#base64-url').value = `${u.origin}/sub/${token}?format=base64`;
+function notify(msg, bad=false){const t=document.querySelector('#toast');t.textContent=msg;t.className='toast show'+(bad?' error':'');setTimeout(()=>t.className='toast',3500)}
+async function api(path, options={}){const r=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});if(r.status===401){notify('管理 API 未通过认证，请确认浏览器已登录管理员账号。',true);throw new Error('未授权')}if(!r.ok){let body={};try{body=await r.json()}catch{}throw new Error(body.error||`请求失败 (${r.status})`)}return r.status===204?null:r.json()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function protocol(uri){return (uri.split('://')[0]||'').replace('socks','SOCKS').toUpperCase()}
+async function loadNodes(){try{const rows=await api('/api/nodes');document.querySelector('#count').textContent=`${rows.length} 个节点 · ${rows.filter(n=>n.enabled).length} 个启用`;const box=document.querySelector('#nodes');if(!rows.length){box.innerHTML='<div class="empty">还没有节点，点击“添加节点”开始录入。</div>';return}box.innerHTML=rows.map(n=>`<div class="node"><div><div class="node-name"><span class="dot ${n.enabled?'':'off'}"></span>${esc(n.name)}<span class="badge">${esc(protocol(n.uri))}</span></div><div class="node-uri" title="${esc(n.uri)}">${esc(n.uri)}</div></div><div class="actions"><button class="btn sm" onclick="toggleNode(${n.id},${!n.enabled})">${n.enabled?'下线':'启用'}</button><button class="btn sm danger" onclick="removeNode(${n.id})">删除</button></div></div>`).join('')}catch(e){document.querySelector('#nodes').innerHTML=`<div class="empty error">${esc(e.message)}<br>请确认已使用管理员账号登录。</div>`;document.querySelector('#count').textContent='无法连接'}}
+async function toggleNode(id,enabled){try{await api(`/api/nodes/${id}`,{method:'PATCH',body:JSON.stringify({enabled})});notify(enabled?'节点已启用':'节点已下线，客户端下次更新时将移除');loadNodes()}catch(e){notify(e.message,true)}}
+async function removeNode(id){if(!confirm('确定删除这个节点？'))return;try{await api(`/api/nodes/${id}`,{method:'DELETE'});notify('节点已删除');loadNodes()}catch(e){notify(e.message,true)}}
+document.querySelector('#import-form').addEventListener('submit',async e=>{e.preventDefault();try{const result=await api('/api/nodes/import',{method:'POST',body:JSON.stringify({text:document.querySelector('#bulk').value})});document.querySelector('#bulk').value='';notify(`${result.added} 个节点已添加${result.errors.length?`，${result.errors.length} 行格式错误`:''}`,result.errors.length>0);if(result.errors.length)alert(result.errors.map(x=>`第 ${x.line} 行：${x.error}`).join('\n'));loadNodes()}catch(err){notify(err.message,true)}});
+async function copyUrl(id){try{await navigator.clipboard.writeText(document.getElementById(id).value);notify('订阅地址已复制')}catch{document.getElementById(id).select();document.execCommand('copy');notify('订阅地址已复制')}}
+loadNodes();
+</script>
+<script src="/node-form.js" defer></script>
+</body>
+</html>
