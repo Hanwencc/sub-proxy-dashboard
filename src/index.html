@@ -11,18 +11,19 @@
     .grid{display:grid;grid-template-columns:1fr 345px;gap:18px;align-items:start}.card{background:linear-gradient(160deg,rgba(19,28,48,.96),rgba(15,23,40,.96));border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 45px #03071366}.card-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.card-head h2{font-size:15px;margin:0}.card-body{padding:20px}.count{color:var(--muted);font-size:12px}.node{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid #202c43}.node:last-child{border:0;padding-bottom:0}.node-name{display:flex;align-items:center;gap:9px;font-weight:650}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px #56d6a077}.dot.off{background:#69758a;box-shadow:none}.badge{font-size:10px;color:#a9c9ff;background:#182a46;border:1px solid #2a4267;border-radius:5px;padding:2px 6px;font-weight:700}.node-uri{color:#8391ac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11px/1.4 ui-monospace,Consolas,monospace;margin:6px 0 0 17px;max-width:600px}.actions{display:flex;align-items:center;gap:8px}.empty{padding:35px 10px;text-align:center;color:var(--muted)}
     label{display:block;font-size:12px;color:#b9c5da;font-weight:600;margin:14px 0 6px}label:first-child{margin-top:0}input,textarea,select{width:100%;border:1px solid #2b3a56;border-radius:9px;background:#0c1425;color:var(--text);padding:10px 11px;font:13px inherit;outline:none}input:focus,textarea:focus{border-color:#659eff;box-shadow:0 0 0 3px #488aff20}textarea{resize:vertical;min-height:74px;font-family:ui-monospace,Consolas,monospace;font-size:12px}.hint{font-size:11px;color:#7d8aa3;margin-top:6px}.btn{border:1px solid #2d3d59;background:#1a2740;color:#dce7fa;border-radius:8px;padding:8px 11px;cursor:pointer;font:600 12px inherit;white-space:nowrap}.btn:hover{border-color:#5b8de0;background:#203252}.btn.primary{background:#477fe0;border-color:#6095f5;color:white}.btn.primary:hover{background:#568eed}.btn.danger{color:#ff9da6}.btn.sm{padding:5px 8px;font-size:11px}.form-card{margin-bottom:16px}.subscription{margin-top:18px}.urlbox{display:flex;gap:6px;margin-top:8px}.urlbox input{font-size:11px;color:#a9c9ff}.section-note{color:var(--muted);font-size:12px;margin:0 0 13px}.toast{position:fixed;right:22px;bottom:22px;background:#17243b;border:1px solid #344765;border-radius:10px;padding:11px 15px;box-shadow:0 8px 25px #0008;display:none;max-width:420px}.toast.show{display:block}.error{color:#ff9da6}.foot{color:#68768f;font-size:11px;margin-top:18px}
     dialog{color:var(--text);background:var(--panel);border:1px solid #344765;border-radius:16px;width:min(640px,calc(100vw - 28px));padding:0;max-height:90vh;box-shadow:0 24px 100px #000a}dialog::backdrop{background:#030817b8;backdrop-filter:blur(4px)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}.modal-head h2{margin:0;font-size:18px}.modal-body{padding:20px 22px}.tabs{display:flex;gap:6px;background:#0c1425;padding:4px;border-radius:10px;margin-bottom:18px}.tabs button{flex:1;background:transparent;border:0;color:var(--muted);padding:10px;border-radius:7px;cursor:pointer;font:inherit}.tabs button[aria-selected="true"]{background:#263c60;color:#dceaff}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field-grid label{margin:0;display:flex;flex-direction:column;gap:6px}.span-two{grid-column:1 / -1}.modal-actions{display:flex;justify-content:flex-end;gap:9px;padding:16px 22px;border-top:1px solid var(--line)}.form-error{font-size:12px;color:var(--red);margin:14px 0 0;white-space:pre-wrap}.btn:disabled{opacity:.6;cursor:wait}[hidden]{display:none!important}
+    .qr-body{text-align:center}.qr-image{display:block;width:280px;max-width:100%;height:auto;margin:0 auto 16px;background:white}.qr-note{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
     @media(max-width:850px){.grid{grid-template-columns:1fr}.top{align-items:flex-start}.top-right{flex-direction:column;align-items:flex-end}.node-uri{max-width:calc(100vw - 95px)}}
     @media(max-width:480px){.field-grid{grid-template-columns:1fr}.span-two{grid-column:auto}.modal-body{padding:16px}.top-right .pill{display:none}}
   </style>
 </head>
 <body>
 <main>
-  <header class="top"><div class="brand"><div class="logo">S</div><div><div class="eyebrow">Self-hosted · Node control</div><h1 class="title">代理订阅管理</h1><div class="subtitle">维护节点，一条地址同步到客户端</div></div></div><div class="top-right"><span class="pill">● 服务运行中</span><button class="btn" onclick="loadNodes()">刷新列表</button></div></header>
+  <header class="top"><div class="brand"><div class="logo">S</div><div><div class="eyebrow">Self-hosted · Node control</div><h1 class="title">代理订阅管理</h1><div class="subtitle">维护节点，一条地址同步到客户端</div></div></div><div class="top-right"><span class="pill">● 服务运行中</span><button class="btn" onclick="loadNodes()">刷新列表</button><button class="btn" onclick="logout()">退出登录</button></div></header>
   <div class="grid">
     <section class="card"><div class="card-head"><div><h2>节点列表</h2><span class="count" id="count">加载中</span></div><button class="btn primary" id="open-node-dialog">＋ 添加节点</button></div><div class="card-body" id="nodes"><div class="empty">正在读取节点...</div></div></section>
     <aside>
       <section class="card"><div class="card-head"><h2>批量导入</h2></div><div class="card-body"><p class="section-note">每行一个分享链接，导入结果会提示无效行。</p><form id="import-form"><textarea id="bulk" placeholder="vless://...&#10;socks5://...&#10;ss://..."></textarea><button class="btn" style="width:100%;margin-top:10px">解析并添加</button></form></div></section>
-      <section class="card subscription"><div class="card-head"><h2>订阅地址</h2></div><div class="card-body"><p class="section-note">订阅自动包含所有已启用节点；后台更改后客户端刷新即可生效。</p><label>Clash / Mihomo</label><div class="urlbox"><input readonly id="clash-url"><button class="btn sm" onclick="copyUrl('clash-url')">复制</button></div><label>sing-box</label><div class="urlbox"><input readonly id="singbox-url"><button class="btn sm" onclick="copyUrl('singbox-url')">复制</button></div><label>v2rayN / 通用 Base64</label><div class="urlbox"><input readonly id="base64-url"><button class="btn sm" onclick="copyUrl('base64-url')">复制</button></div><div class="hint" style="margin-top:10px">订阅地址含访问令牌，请按密码保管。浏览器使用 Basic Auth 管理员账号登录。</div></div></section>
+<section class="card subscription"><div class="card-head"><h2>订阅地址</h2></div><div class="card-body"><p class="section-note">订阅自动包含所有已启用节点；后台更改后客户端刷新即可生效。</p><label>Clash / Mihomo</label><div class="urlbox"><input readonly id="clash-url"><button class="btn sm" onclick="copyUrl('clash-url')">复制</button></div><label>sing-box</label><div class="urlbox"><input readonly id="singbox-url"><button class="btn sm" onclick="copyUrl('singbox-url')">复制</button></div><label>v2rayN / 通用 Base64</label><div class="urlbox"><input readonly id="base64-url"><button class="btn sm" onclick="copyUrl('base64-url')">复制</button></div><label>Shadowrocket / 小火箭</label><div class="urlbox"><input readonly id="shadowrocket-url"><button class="btn sm" onclick="copyUrl('shadowrocket-url')">复制</button><button type="button" class="btn sm primary" id="open-shadowrocket-qr">扫码</button></div><div class="hint">使用 Shadowrocket 首页左上角的扫一扫导入订阅。</div><div class="hint" style="margin-top:10px">订阅地址含访问令牌，请按密码保管。请通过登录页面进入管理面板。</div></div></section>
     </aside>
   </div>
   <div class="foot">节点数据保存在本机 SQLite 数据库中 · 订阅实时从启用节点生成</div>
@@ -43,14 +44,40 @@
     <div class="modal-actions"><button type="button" class="btn" id="cancel-node-dialog">取消</button><button type="submit" class="btn primary" id="save-node">保存节点</button></div>
   </form>
 </dialog>
+<dialog id="shadowrocket-dialog" aria-labelledby="shadowrocket-dialog-title">
+  <div class="modal-head"><h2 id="shadowrocket-dialog-title">Shadowrocket 扫码订阅</h2><button type="button" class="btn sm" id="close-shadowrocket-qr" aria-label="关闭订阅二维码">✕</button></div>
+  <div class="modal-body qr-body"><p id="shadowrocket-qr-status" role="status">正在生成二维码...</p><img id="shadowrocket-qr-image" class="qr-image" alt="Shadowrocket 订阅二维码" hidden><p class="qr-note">打开 Shadowrocket，点击首页左上角扫一扫。<br>手机需能访问当前面板域名；请勿使用 localhost 或 127.0.0.1。<br>二维码含订阅令牌，请勿公开分享。</p></div>
+</dialog>
 <script>
 const token = '__SUB_TOKEN__';
 const u = new URL(location.href); u.hash=''; u.search='';
 document.querySelector('#clash-url').value = `${u.origin}/sub/${token}?format=clash`;
 document.querySelector('#singbox-url').value = `${u.origin}/sub/${token}?format=singbox`;
 document.querySelector('#base64-url').value = `${u.origin}/sub/${token}?format=base64`;
+document.querySelector('#shadowrocket-url').value = document.querySelector('#base64-url').value;
+const qrDialog=document.querySelector('#shadowrocket-dialog');
+const qrImage=document.querySelector('#shadowrocket-qr-image');
+const qrStatus=document.querySelector('#shadowrocket-qr-status');
+const qrButton=document.querySelector('#open-shadowrocket-qr');
+let qrObjectUrl;
+document.querySelector('#close-shadowrocket-qr').addEventListener('click',()=>qrDialog.close());
+qrDialog.addEventListener('close',()=>{qrImage.hidden=true;qrImage.removeAttribute('src');if(qrObjectUrl){URL.revokeObjectURL(qrObjectUrl);qrObjectUrl=undefined}});
+qrButton.addEventListener('click',async()=>{
+  qrButton.disabled=true;qrStatus.hidden=false;qrStatus.className='';qrStatus.textContent='正在生成二维码...';qrDialog.showModal();
+  try{
+    const response=await fetch(`/shadowrocket-qr?origin=${encodeURIComponent(u.origin)}`);
+    if(response.redirected||response.status===401){location.replace('/login');throw new Error('登录已过期')}
+    if(!response.ok){const error=await response.json();throw new Error(error.error||`二维码生成失败 (${response.status})`)}
+    const blob=await response.blob();
+    if(qrDialog.open){qrObjectUrl=URL.createObjectURL(blob);qrImage.src=qrObjectUrl}
+  }catch(error){qrStatus.textContent=error.message;qrStatus.className='error'}
+  finally{qrButton.disabled=false}
+});
+qrImage.addEventListener('load',()=>{qrStatus.hidden=true;qrImage.hidden=false});
+qrImage.addEventListener('error',()=>{qrStatus.hidden=false;qrStatus.className='error';qrStatus.textContent='二维码加载失败，请关闭后重试或复制订阅地址';qrImage.hidden=true});
 function notify(msg, bad=false){const t=document.querySelector('#toast');t.textContent=msg;t.className='toast show'+(bad?' error':'');setTimeout(()=>t.className='toast',3500)}
-async function api(path, options={}){const r=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});if(r.status===401){notify('管理 API 未通过认证，请确认浏览器已登录管理员账号。',true);throw new Error('未授权')}if(!r.ok){let body={};try{body=await r.json()}catch{}throw new Error(body.error||`请求失败 (${r.status})`)}return r.status===204?null:r.json()}
+async function api(path, options={}){const r=await fetch(path,{...options,headers:{'Content-Type':'application/json','X-Requested-With':'sub-proxy-dashboard',...(options.headers||{})}});if(r.status===401){location.replace('/login');throw new Error('登录已过期')}if(!r.ok){let body={};try{body=await r.json()}catch{}throw new Error(body.error||`请求失败 (${r.status})`)}return r.status===204?null:r.json()}
+async function logout(){try{await api('/api/logout',{method:'POST'});location.replace('/login')}catch(err){notify(err.message,true)}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function protocol(uri){return (uri.split('://')[0]||'').replace('socks','SOCKS').toUpperCase()}
 async function loadNodes(){try{const rows=await api('/api/nodes');document.querySelector('#count').textContent=`${rows.length} 个节点 · ${rows.filter(n=>n.enabled).length} 个启用`;const box=document.querySelector('#nodes');if(!rows.length){box.innerHTML='<div class="empty">还没有节点，点击“添加节点”开始录入。</div>';return}box.innerHTML=rows.map(n=>`<div class="node"><div><div class="node-name"><span class="dot ${n.enabled?'':'off'}"></span>${esc(n.name)}<span class="badge">${esc(protocol(n.uri))}</span></div><div class="node-uri" title="${esc(n.uri)}">${esc(n.uri)}</div></div><div class="actions"><button class="btn sm" onclick="toggleNode(${n.id},${!n.enabled})">${n.enabled?'下线':'启用'}</button><button class="btn sm danger" onclick="removeNode(${n.id})">删除</button></div></div>`).join('')}catch(e){document.querySelector('#nodes').innerHTML=`<div class="empty error">${esc(e.message)}<br>请确认已使用管理员账号登录。</div>`;document.querySelector('#count').textContent='无法连接'}}

@@ -2,8 +2,8 @@ use axum::{
     Json, Router,
     body::Body,
     extract::{Path, Query, State},
-    http::{HeaderMap, StatusCode, header},
-    middleware::{self, Next},
+    http::{StatusCode, header},
+    middleware,
     response::{Html, IntoResponse, Response},
     routing::{get, patch, post},
 };
@@ -18,6 +18,7 @@ use serde_json::{Map, Value, json};
 use std::{env, sync::Arc};
 use tokio::sync::Mutex;
 use url::Url;
+mod auth;
 
 #[derive(Clone)]
 struct AppState {
@@ -25,6 +26,7 @@ struct AppState {
     username: String,
     password: String,
     sub_token: String,
+    auth: Arc<auth::AuthState>,
 }
 #[derive(Debug, Serialize)]
 struct Node {
@@ -51,6 +53,11 @@ struct SubQuery {
     format: Option<String>,
 }
 
+#[derive(Deserialize)]
+struct QrQuery {
+    origin: String,
+}
+
 #[tokio::main]
 async fn main() {
     let db_path = env::var("DATABASE_PATH").unwrap_or_else(|_| "./data/nodes.db".into());
@@ -60,6 +67,9 @@ async fn main() {
     let conn = Connection::open(&db_path).expect("open database");
     conn.execute_batch("CREATE TABLE IF NOT EXISTS nodes (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, uri TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1);").expect("initialize database");
     let state = AppState {
+        auth: Arc::new(auth::AuthState::new(
+            env::var("COOKIE_SECURE").is_ok_and(|v| v == "true"),
+        )),
         db: Arc::new(Mutex::new(conn)),
         username: env::var("ADMIN_USER").unwrap_or_else(|_| "admin".into()),
         password: env::var("ADMIN_PASSWORD")
@@ -75,15 +85,25 @@ async fn main() {
     let admin_ui = Router::new()
         .route("/", get(index))
         .route("/node-form.js", get(node_form_script))
-        .route_layer(middleware::from_fn_with_state(state.clone(), admin_auth));
+        .route("/shadowrocket-qr", get(shadowrocket_qr))
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            auth::require_session,
+        ));
     let admin_api = Router::new()
         .route("/nodes", get(list_nodes).post(add_node_handler))
         .route("/nodes/import", post(import_nodes))
         .route("/nodes/{id}", patch(set_enabled).delete(delete_node))
-        .route_layer(middleware::from_fn_with_state(state.clone(), admin_auth));
+        .route("/logout", post(auth::logout))
+        .route_layer(middleware::from_fn_with_state(
+            state.clone(),
+            auth::require_session,
+        ));
     let app = Router::new()
         .merge(admin_ui)
         .nest("/api", admin_api)
+        .route("/login", get(auth::page))
+        .route("/api/login", post(auth::login))
         .route("/sub/{token}", get(subscription))
         .with_state(state.clone());
     let address = env::var("BIND_ADDRESS").unwrap_or_else(|_| "127.0.0.1:8080".into());
@@ -92,7 +112,12 @@ async fn main() {
         .expect("bind server address");
     println!("Dashboard: http://{address}/");
     println!("Subscription token: {}", state.sub_token);
-    axum::serve(listener, app).await.expect("serve HTTP");
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .await
+    .expect("serve HTTP");
 }
 
 async fn index(State(state): State<AppState>) -> Html<String> {
@@ -106,31 +131,45 @@ async fn node_form_script() -> impl IntoResponse {
     )
 }
 
-async fn admin_auth(
-    State(state): State<AppState>,
-    headers: HeaderMap,
-    request: axum::extract::Request,
-    next: Next,
-) -> Response {
-    let valid = headers
-        .get(header::AUTHORIZATION)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Basic "))
-        .and_then(|v| STANDARD.decode(v).ok())
-        .and_then(|v| String::from_utf8(v).ok())
-        .is_some_and(|v| v == format!("{}:{}", state.username, state.password));
-    if valid {
-        next.run(request).await
-    } else {
-        let mut response = (StatusCode::UNAUTHORIZED, "Authentication required").into_response();
-        response.headers_mut().insert(
-            header::WWW_AUTHENTICATE,
-            "Basic realm=\"Proxy subscription dashboard\""
-                .parse()
-                .unwrap(),
-        );
-        response
+fn shadowrocket_link(origin: &str, token: &str) -> Result<String, ApiError> {
+    let mut url = Url::parse(origin).map_err(|_| ApiError("订阅域名无效".into()))?;
+    if !matches!(url.scheme(), "http" | "https")
+        || url.host_str().is_none()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.path() != "/"
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return Err(ApiError("订阅域名必须是 HTTP(S) 来源地址".into()));
     }
+    url.path_segments_mut()
+        .map_err(|_| ApiError("订阅域名无效".into()))?
+        .clear()
+        .push("sub")
+        .push(token);
+    url.set_query(Some("format=base64"));
+    Ok(format!("sub://{}", STANDARD.encode(url.as_str())))
+}
+
+async fn shadowrocket_qr(
+    State(state): State<AppState>,
+    Query(query): Query<QrQuery>,
+) -> Result<impl IntoResponse, ApiError> {
+    let link = shadowrocket_link(&query.origin, &state.sub_token)?;
+    let code = qrcode::QrCode::new(link.as_bytes())
+        .map_err(|_| ApiError("订阅地址过长，无法生成二维码，请复制订阅地址手动导入".into()))?;
+    let svg = code
+        .render::<qrcode::render::svg::Color>()
+        .min_dimensions(256, 256)
+        .build();
+    Ok((
+        [
+            (header::CONTENT_TYPE, "image/svg+xml"),
+            (header::CACHE_CONTROL, "no-store"),
+        ],
+        svg,
+    ))
 }
 
 async fn list_nodes(State(state): State<AppState>) -> Result<Json<Vec<Node>>, ApiError> {
@@ -668,6 +707,70 @@ impl IntoResponse for ApiError {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shadowrocket_qr_decodes_to_the_base64_subscription() {
+        for origin in [
+            "https://example.test",
+            "http://192.168.1.2:8080",
+            "http://[::1]:8080",
+        ] {
+            let link = shadowrocket_link(origin, "test-token").unwrap();
+            let code = qrcode::QrCode::new(link.as_bytes()).unwrap();
+            let scale = 8;
+            let width = (code.width() + 8) * scale;
+            let mut pixels = vec![255u8; width * width];
+            for y in 0..code.width() {
+                for x in 0..code.width() {
+                    if code[(x, y)] == qrcode::Color::Dark {
+                        for dy in 0..scale {
+                            for dx in 0..scale {
+                                pixels[((y + 4) * scale + dy) * width + (x + 4) * scale + dx] = 0;
+                            }
+                        }
+                    }
+                }
+            }
+            let mut decoder = quircs::Quirc::default();
+            let decoded = decoder
+                .identify(width, width, &pixels)
+                .next()
+                .unwrap()
+                .unwrap()
+                .decode()
+                .unwrap();
+            let payload = String::from_utf8(decoded.payload).unwrap();
+            let url = STANDARD
+                .decode(payload.strip_prefix("sub://").unwrap())
+                .unwrap();
+            assert_eq!(
+                String::from_utf8(url).unwrap(),
+                format!("{origin}/sub/test-token?format=base64")
+            );
+        }
+    }
+
+    #[test]
+    fn shadowrocket_link_rejects_invalid_origins_and_encodes_token() {
+        for origin in [
+            "file:///tmp",
+            "https://user:pass@example.test",
+            "https://example.test/path",
+            "https://example.test/?q=1",
+            "https://example.test/#fragment",
+            "not a URL",
+        ] {
+            assert!(shadowrocket_link(origin, "token").is_err(), "{origin}");
+        }
+        let link = shadowrocket_link("https://example.test", "token/?#").unwrap();
+        let url = STANDARD
+            .decode(link.strip_prefix("sub://").unwrap())
+            .unwrap();
+        assert_eq!(
+            String::from_utf8(url).unwrap(),
+            "https://example.test/sub/token%2F%3F%23?format=base64"
+        );
+    }
 
     #[test]
     fn trojan_password_is_decoded_for_both_clients() {

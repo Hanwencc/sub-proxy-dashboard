@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 代理订阅管理</title>
+  <style>
+    :root{color-scheme:dark;font-family:"Segoe UI",sans-serif;color:#e8eefb;background:#0b1020}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 20% 0,#17294a,transparent 65%)}main{width:100%;max-width:410px;padding:32px;background:#121a2d;border:1px solid #273650;border-radius:20px;box-shadow:0 24px 80px #0006}.logo{display:grid;place-items:center;width:46px;height:46px;background:linear-gradient(145deg,#76b7ff,#7d76ff);border-radius:14px;color:#081126;font-size:22px;font-weight:900}h1{font-size:25px;margin:20px 0 8px}p{font-size:14px;color:#8c9ab5;margin:0 0 26px}label{display:block;font-size:13px;color:#b9c5da;margin:18px 0 7px}input{width:100%;background:#0c1425;border:1px solid #2b3a56;border-radius:9px;padding:12px;color:#e8eefb;font:inherit;outline:none}input:focus{border-color:#659eff;box-shadow:0 0 0 3px #488aff20}button{width:100%;margin-top:24px;padding:12px;border:1px solid #6095f5;border-radius:9px;background:#477fe0;color:white;font:600 14px "Segoe UI",sans-serif;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.error{color:#ff9da6;font-size:13px;margin:14px 0 0}.foot{color:#68768f;font-size:12px;margin-top:22px;text-align:center}
+  </style>
+</head>
+<body>
+<main>
+  <div class="logo">S</div>
+  <h1>登录管理面板</h1>
+  <p>维护代理节点，管理你的统一订阅。</p>
+  <form id="login-form">
+    <label for="username">用户名</label><input id="username" name="username" autocomplete="username" required autofocus>
+    <label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+    <div id="error" class="error" role="alert" hidden></div>
+    <button id="submit" type="submit">登录</button>
+  </form>
+  <div class="foot">代理订阅管理 · 私有面板</div>
+</main>
+<script>
+document.getElementById('login-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=document.getElementById('submit');
+  const error=document.getElementById('error');
+  button.disabled=true;button.textContent='登录中…';error.hidden=true;
+  try{
+    const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'sub-proxy-dashboard'},body:JSON.stringify({username:document.getElementById('username').value,password:document.getElementById('password').value})});
+    if(!response.ok){const result=await response.json();throw new Error(result.error||'登录失败，请重试。')}
+    location.replace('/');
+  }catch(err){error.textContent=err.message;error.hidden=false;button.disabled=false;button.textContent='登录'}
+});
+</script>
+</body>
+</html>

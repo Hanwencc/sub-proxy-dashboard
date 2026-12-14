@@ -1,5 +1,6 @@
 services:
   sub-proxy-dashboard:
+    image: ghcr.io/hanwencc/sub-proxy-dashboard:latest
     build: .
     container_name: sub-proxy-dashboard
     restart: unless-stopped
@@ -11,5 +12,6 @@ services:
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       SUB_TOKEN: ${SUB_TOKEN:?Set SUB_TOKEN in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     volumes:
       - ./data:/data
